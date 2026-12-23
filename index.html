@@ -23,58 +23,65 @@
   #hud{ position:absolute; inset:0; pointer-events:none; z-index:4; }
   #topbar{ position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; left:12px;
     display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
-  .chip{ background:rgba(8,10,8,.55); border:1px solid rgba(255,255,255,.14); border-radius:10px;
-    padding:6px 10px; font-size:13px; line-height:1.25; backdrop-filter:blur(6px); }
-  .chip b{ color:#fff; font-size:15px; }
-  .chip .lbl{ color:#9aa89a; font-size:11px; display:block; }
-  #scoreBox{ text-align:right; }
-  #waveBox{ text-align:left; }
+  .chip{ background:rgba(8,10,8,.5); border:1px solid rgba(255,255,255,.13); border-radius:11px;
+    padding:5px 10px 6px; font-size:13px; line-height:1.22; backdrop-filter:blur(6px); }
+  .chip b{ color:#fff; font-size:16px; }
+  .chip .lbl{ color:#9aa89a; font-size:10.5px; display:block; letter-spacing:.3px; }
+  .chip .rem{ color:#e8b0a8; font-size:11px; margin-inline-start:5px; }
+  #scoreBox{ text-align:right; min-width:64px; }
+  #waveBox{ text-align:left; min-width:70px; }
   #weaponBox{ text-align:center; }
-  #weaponBox button{ pointer-events:auto; margin-top:3px; font-size:11px; padding:4px 8px; border-radius:7px;
-    border:1px solid rgba(255,255,255,.25); background:rgba(28,34,28,.7); color:#dff; }
-  #zoomBtn{ pointer-events:auto; display:none; position:absolute; top:calc(132px + env(safe-area-inset-top)); left:12px;
+  #weaponBox button{ pointer-events:auto; margin-top:3px; font-size:11px; padding:4px 9px; border-radius:7px;
+    border:1px solid rgba(255,255,255,.22); background:rgba(28,34,28,.65); color:#dff; }
+  #zoomBtn{ pointer-events:auto; display:none; position:absolute; top:calc(122px + env(safe-area-inset-top)); left:12px;
     font-size:12px; padding:6px 10px; border-radius:9px; border:1px solid rgba(255,255,255,.2);
-    background:rgba(10,14,10,.55); color:#bcd; }
+    background:rgba(10,14,10,.5); color:#bcd; }
   #zoomBtn.on{ border-color:rgba(127,224,106,.75); color:#c8ffbe; }
-
-  #crosshair{ position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; }
-  #crosshair .dot{ position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px;
-    background:#eaffea; border-radius:50%; box-shadow:0 0 6px rgba(0,0,0,.9); }
-  #crosshair .t{ position:absolute; background:rgba(230,255,230,.72); box-shadow:0 0 3px #000; }
-  #crosshair .t.v{ width:2px; height:9px; left:50%; margin-left:-1px; }
-  #crosshair .t.h{ height:2px; width:9px; top:50%; margin-top:-1px; }
-  #crosshair .t.up{ top:0 } #crosshair .t.dn{ bottom:0 } #crosshair .t.lf{ left:0 } #crosshair .t.rt{ right:0 }
-
-  #bottombar{ position:absolute; bottom:calc(14px + env(safe-area-inset-bottom)); right:14px; left:14px;
-    display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
-  #healthWrap{ flex:1; max-width:190px; }
-  #healthBar{ height:9px; border-radius:6px; background:rgba(255,255,255,.16); overflow:hidden;
-    border:1px solid rgba(0,0,0,.5); }
-  #healthFill{ height:100%; width:100%; background:linear-gradient(90deg,#3fbf4a,#8ee06a); transition:width .18s; }
-  #healthTxt{ font-size:11px; color:#b9c9b9; margin-top:4px; }
-
-  #ammoBox{ text-align:center; }
-  #ammo{ font-size:26px; font-weight:700; text-shadow:0 2px 6px #000; }
-  #ammo span{ font-size:14px; color:#9aa; font-weight:400; }
-  #reloadBtn{ pointer-events:auto; margin-top:4px; font-size:12px; padding:5px 9px; border-radius:8px;
-    border:1px solid rgba(255,255,255,.22); background:rgba(20,24,20,.6); color:#cfe; }
-  #fireBtn{ pointer-events:auto; width:96px; height:96px; border-radius:50%;
-    border:2px solid rgba(200,40,30,.65); background:radial-gradient(circle at 38% 32%, rgba(230,70,55,.55), rgba(90,10,8,.42));
-    color:#ffe9e7; font-size:14px; font-weight:700; letter-spacing:.4px;
-    box-shadow:0 0 24px rgba(200,35,20,.35), inset 0 0 18px rgba(255,120,100,.18); }
-  #fireBtn:active{ transform:scale(.94); background:radial-gradient(circle at 38% 32%, rgba(255,110,90,.75), rgba(120,10,8,.6)); }
-  #fireBtn[disabled]{ opacity:.4 }
-
-  #gyroBtn{ pointer-events:auto; position:absolute; top:calc(58px + env(safe-area-inset-top)); left:12px;
+  #gyroBtn{ pointer-events:auto; position:absolute; top:calc(62px + env(safe-area-inset-top)); left:12px;
     font-size:12px; padding:6px 10px; border-radius:9px; border:1px solid rgba(255,255,255,.2);
     background:rgba(10,14,10,.5); color:#bcd; }
   #gyroBtn.on{ border-color:rgba(127,224,106,.7); color:#c8ffbe; }
 
-  #waveMsg{ position:absolute; left:0; right:0; top:34%; text-align:center; font-size:32px; font-weight:800;
+  #crosshair{ position:absolute; left:50%; top:50%; width:36px; height:36px; margin:-18px 0 0 -18px; transition:transform .08s; }
+  #crosshair .dot{ position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px;
+    background:#eaffea; border-radius:50%; box-shadow:0 0 6px rgba(0,0,0,.9); }
+  #crosshair .t{ position:absolute; background:rgba(230,255,230,.75); box-shadow:0 0 3px #000; transition:background .08s; }
+  #crosshair .t.v{ width:2px; height:9px; left:50%; margin-left:-1px; }
+  #crosshair .t.h{ height:2px; width:9px; top:50%; margin-top:-1px; }
+  #crosshair .t.up{ top:0 } #crosshair .t.dn{ bottom:0 } #crosshair .t.lf{ left:0 } #crosshair .t.rt{ right:0 }
+  #crosshair.hot .t{ background:#ff6a55; }
+  #crosshair.hot .dot{ background:#ffb3a6; }
+
+  #waveMsg{ position:absolute; left:0; right:0; top:32%; text-align:center; font-size:32px; font-weight:800;
     color:#fff; text-shadow:0 3px 18px rgba(180,20,10,.9), 0 0 36px rgba(0,0,0,.9); opacity:0; transition:opacity .35s;
     letter-spacing:1px; }
-  #dmgFlash{ position:absolute; inset:0; background:radial-gradient(circle, rgba(150,0,0,0) 42%, rgba(170,0,0,.55) 100%);
-    opacity:0; transition:opacity .25s; }
+  #hint{ position:absolute; left:0; right:0; bottom:calc(126px + env(safe-area-inset-bottom)); text-align:center;
+    font-size:12px; color:#cfe0cd; text-shadow:0 1px 4px #000; opacity:0; transition:opacity .6s; }
+  #dmgFlash{ position:absolute; inset:0; background:radial-gradient(circle, rgba(150,0,0,0) 38%, rgba(160,0,0,.62) 100%);
+    opacity:0; transition:opacity .22s; }
+  #lowHp{ position:absolute; inset:0; background:radial-gradient(circle, rgba(120,0,0,0) 35%, rgba(130,0,0,.55) 100%);
+    opacity:0; }
+
+  #bottombar{ position:absolute; left:12px; right:12px; bottom:calc(14px + env(safe-area-inset-bottom));
+    display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  #healthWrap{ flex:1; max-width:150px; }
+  #healthBar{ height:8px; border-radius:6px; background:rgba(255,255,255,.14); overflow:hidden;
+    border:1px solid rgba(0,0,0,.5); }
+  #healthFill{ height:100%; width:100%; background:linear-gradient(90deg,#3fbf4a,#8ee06a); transition:width .18s; }
+  #healthTxt{ font-size:11px; color:#b9c9b9; margin-top:4px; text-shadow:0 1px 3px #000; }
+
+  #ammoBox{ text-align:center; margin-inline-start:auto; }
+  #ammo{ font-size:28px; font-weight:700; text-shadow:0 2px 6px #000; }
+  #ammo span{ font-size:14px; color:#9aa; font-weight:400; }
+  #ammo.low{ color:#ff7a66; }
+  #reloadBtn{ pointer-events:auto; margin-top:3px; font-size:12px; padding:5px 10px; border-radius:8px;
+    border:1px solid rgba(255,255,255,.22); background:rgba(20,24,20,.55); color:#cfe; }
+  #fireBtn{ pointer-events:auto; width:92px; height:92px; border-radius:50%;
+    border:2px solid rgba(200,40,30,.65); background:radial-gradient(circle at 38% 32%, rgba(230,70,55,.5), rgba(90,10,8,.38));
+    color:#ffe9e7; font-size:14px; font-weight:700; letter-spacing:.4px;
+    box-shadow:0 0 24px rgba(200,35,20,.32), inset 0 0 18px rgba(255,120,100,.16); }
+  #fireBtn:active{ transform:scale(.94); background:radial-gradient(circle at 38% 32%, rgba(255,110,90,.75), rgba(120,10,8,.6)); }
+  #fireBtn[disabled]{ opacity:.4 }
 
   /* screens */
   .screen{ position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center;
@@ -82,8 +89,8 @@
   .screen.hidden{ display:none; }
   .screen h1{ margin:0; font-size:30px; letter-spacing:1px; color:#e9ffe4; text-shadow:0 0 22px rgba(120,220,90,.35); }
   .screen h1 .ar{ color:#ff5a45; }
-  .screen p{ margin:0; font-size:14px; line-height:1.6; color:#a8b6a6; max-width:330px; }
-  .screen small{ color:#6d7a6c; font-size:11.5px; line-height:1.5; max-width:330px; }
+  .screen p{ margin:0; font-size:14px; line-height:1.6; color:#a8b6a6; max-width:340px; }
+  .screen small{ color:#6d7a6c; font-size:11px; line-height:1.5; max-width:340px; }
   .btn{ pointer-events:auto; border:0; border-radius:14px; padding:14px 34px; font-size:17px; font-weight:700;
     background:linear-gradient(180deg,#e2483a,#a81c14); color:#fff; box-shadow:0 8px 26px rgba(180,30,20,.4); }
   .btn:active{ transform:scale(.97); }
@@ -92,7 +99,7 @@
   #deathStats b{ color:#fff; font-size:19px }
   #loading{ position:absolute; inset:0; z-index:7; display:flex; align-items:center; justify-content:center; background:#000; color:#8a9; font-size:14px; }
 
-  #diag{ position:absolute; bottom:calc(126px + env(safe-area-inset-bottom)); left:8px; right:8px; font-size:10px;
+  #diag{ position:absolute; bottom:calc(118px + env(safe-area-inset-bottom)); left:8px; right:8px; font-size:10px;
     color:#8f8; font-family:ui-monospace,monospace; white-space:pre-wrap; opacity:.85; text-align:left; direction:ltr; display:none; }
   #err{ position:absolute; top:90px; left:10px; right:10px; font-size:11px; color:#f88; direction:ltr;
     white-space:pre-wrap; display:none; }
@@ -109,7 +116,7 @@
     <div id="topbar">
       <div class="chip" id="scoreBox"><span class="lbl">النقاط</span><b id="score">0</b></div>
       <div class="chip" id="weaponBox"><span class="lbl">السلاح</span><b id="wpnName">AKM</b><br><button id="switchBtn">تبديل</button></div>
-      <div class="chip" id="waveBox"><span class="lbl">الموجة</span><b id="wave">1</b></div>
+      <div class="chip" id="waveBox"><span class="lbl">الموجة</span><b id="wave">1</b><span class="rem" id="waveLeft">باقي 0</span></div>
     </div>
     <button id="gyroBtn">جيروسكوب: مطفي</button>
     <button id="zoomBtn">تكبير</button>
@@ -119,7 +126,9 @@
       <div class="t h lf"></div><div class="t h rt"></div>
     </div>
     <div id="waveMsg"></div>
+    <div id="lowHp"></div>
     <div id="dmgFlash"></div>
+    <div id="hint">اسحب للتصويب · حرّك إصبعك يسار الشاشة للمشي</div>
     <div id="bottombar">
       <div id="healthWrap">
         <div id="healthBar"><div id="healthFill"></div></div>
@@ -137,10 +146,10 @@
 
   <div class="screen" id="startScreen">
     <h1>زومبي <span class="ar">AR</span></h1>
-    <p>الزومبي عم يطلعوا من أرض غرفتك. حرّك التليفون أو اسحب بإصبعك لتصويب، واضغط إطلاق.</p>
+    <p>الزومبي الأحياء طالعين من أرض غرفتك. اسحب بإصبعك للتصويب، حرّك إصبعك الثاني يسار الشاشة لتمشي، واضغط إطلاق.</p>
     <button class="btn" id="startBtn">ابدأ</button>
     <button class="btn ghost" id="gyroBtn2">تشغيل الجيروسكوب</button>
-    <small>لازم إذن الكاميرا. العب بمكان خاص مضاء، ووعي على اللي حواليك. ما تمشي وإنت عم تلعب.<br>نماذج الزومبي: Zombie Walker / Runner / Brute / Soldier by vinish.dev (CC BY 4.0) — معدّلة إلى صور متتابعة.</small>
+    <small>لازم إذن الكاميرا. العب بمكان خاص ومضاء، ووعي على اللي حواليك.<br>نماذج الزومبي: Zombie Walker / Runner / Brute / Soldier by vinish.dev (CC BY 4.0). الأسلحة من Sketchfab (CC BY).</small>
   </div>
 
   <div class="screen hidden" id="deadScreen">
