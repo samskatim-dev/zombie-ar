@@ -586,12 +586,6 @@
     flashT: 0, flashTex: null
   };
 
-  function b64buf(b64) {
-    var bin = atob(b64), n = bin.length, u = new Uint8Array(n);
-    for (var i = 0; i < n; i++) u[i] = bin.charCodeAt(i);
-    return u.buffer;
-  }
-
   function setupProp(gltf, opt) {
     var root = gltf.scene;
     root.updateMatrixWorld(true);
@@ -707,13 +701,11 @@
   }
 
   function loadGLWeapons() {
-    var data = window.__WPN__ || {};
     GL.total = WEAPONS.length;
     var loader = new THREE.GLTFLoader();
     WEAPONS.forEach(function (W) {
-      if (!data[W.id]) { logit('glb missing: ' + W.id); return; }
       try {
-        loader.parse(b64buf(data[W.id]), '', function (gltf) {
+        loader.load(W.id + '.glb', function (gltf) {
           try {
             var wrap = setupProp(gltf, W.prop);
             var holder = new THREE.Group();
@@ -744,7 +736,7 @@
             logit('glb ok: ' + W.id + ' tris=' + (wrap.userData.tris || '?'));
             glShowWeapon();
           } catch (e2) { fail('glb ' + W.id, e2); }
-        }, function (err) { fail('glb ' + W.id, err); });
+        }, undefined, function (err) { fail('glb ' + W.id, err || 'load error'); });
       } catch (e) { fail('glb ' + W.id, e); }
     });
   }
