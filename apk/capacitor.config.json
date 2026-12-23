@@ -1,0 +1,7 @@
+{
+  "appId": "com.samskati.zombiear",
+  "appName": "زومبي AR",
+  "webDir": "www",
+  "server": { "androidScheme": "https" },
+  "android": { "allowMixedContent": false }
+}
