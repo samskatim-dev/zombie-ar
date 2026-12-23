@@ -645,6 +645,7 @@
   function killZombie(z, px, py, pz, fx, fz) {
     if (z.dead) return;
     z.dead = true; z.state = 'dead'; z.deadT = 0;
+    z.flash = 0; applyFlash(z);
     S.kills++; S.score += z.T.score;
     Snd.death(panOf(z.x, z.z), z.type);
     if (px !== undefined) {
@@ -1000,6 +1001,7 @@
     z.dist = Math.hypot(cam.x - z.x, cam.z - z.z);
     if (z.dead) {
       z.deadT += dt;
+      if (z.flash > 0) { z.flash = 0; applyFlash(z); }
       if (z.mixer && z.deadT < 3.4) z.mixer.update(dt);
       if (z.obj) {
         if (z.deadT > 8.5) z.obj.position.y = -(z.deadT - 8.5) * 0.35;
