@@ -66,10 +66,10 @@ jobs:
         run: |
           npx cap add android
           npx cap sync android
-      - name: Configure app (camera, portrait, fullscreen, name)
+      - name: Configure app (camera, rotation, fullscreen, name)
         run: |
           python3 - <<'PY'
-          import io, os
+          import io, os, re
           mp = 'apk/android/app/src/main/AndroidManifest.xml'
           t = io.open(mp, encoding='utf-8').read()
           if 'android.permission.CAMERA' not in t:
@@ -77,8 +77,11 @@ jobs:
                   '<uses-permission android:name="android.permission.CAMERA" />\n'
                   '    <uses-feature android:name="android.hardware.camera" android:required="false" />\n'
                   '    <application', 1)
-          if 'screenOrientation' not in t:
-              t = t.replace('<activity', '<activity\n            android:screenOrientation="portrait"', 1)
+          # allow the screen to follow the phone in any direction (portrait + both landscapes)
+          if 'screenOrientation' in t:
+              t = re.sub(r'android:screenOrientation="[a-zA-Z]+"', 'android:screenOrientation="fullSensor"', t)
+          else:
+              t = t.replace('<activity', '<activity\n            android:screenOrientation="fullSensor"', 1)
           io.open(mp, 'w', encoding='utf-8').write(t)
           st = 'apk/android/app/src/main/res/values/styles.xml'
           if os.path.exists(st):
