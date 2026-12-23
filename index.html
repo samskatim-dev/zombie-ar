@@ -14,12 +14,13 @@
     font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Tahoma",sans-serif; color:#eee;
     user-select:none; -webkit-user-select:none; touch-action:none; }
   #wrap{ position:fixed; inset:0; overflow:hidden; background:#000; }
-  #video, #fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
-  #fallback{ display:none; }
-  #fx{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+  #video, #fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; z-index:0; }
+  #fallback{ display:none; z-index:1; }
+  #gl{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; z-index:2; }
+  #fx{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; z-index:3; }
 
   /* HUD */
-  #hud{ position:absolute; inset:0; pointer-events:none; }
+  #hud{ position:absolute; inset:0; pointer-events:none; z-index:4; }
   #topbar{ position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; left:12px;
     display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
   .chip{ background:rgba(8,10,8,.55); border:1px solid rgba(255,255,255,.14); border-radius:10px;
@@ -28,6 +29,13 @@
   .chip .lbl{ color:#9aa89a; font-size:11px; display:block; }
   #scoreBox{ text-align:right; }
   #waveBox{ text-align:left; }
+  #weaponBox{ text-align:center; }
+  #weaponBox button{ pointer-events:auto; margin-top:3px; font-size:11px; padding:4px 8px; border-radius:7px;
+    border:1px solid rgba(255,255,255,.25); background:rgba(28,34,28,.7); color:#dff; }
+  #zoomBtn{ pointer-events:auto; display:none; position:absolute; top:calc(132px + env(safe-area-inset-top)); left:12px;
+    font-size:12px; padding:6px 10px; border-radius:9px; border:1px solid rgba(255,255,255,.2);
+    background:rgba(10,14,10,.55); color:#bcd; }
+  #zoomBtn.on{ border-color:rgba(127,224,106,.75); color:#c8ffbe; }
 
   #crosshair{ position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; }
   #crosshair .dot{ position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px;
@@ -69,7 +77,7 @@
     opacity:0; transition:opacity .25s; }
 
   /* screens */
-  .screen{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  .screen{ position:absolute; inset:0; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center;
     gap:14px; padding:24px; text-align:center; background:radial-gradient(circle at 50% 40%, rgba(20,26,20,.86), rgba(0,0,0,.96)); }
   .screen.hidden{ display:none; }
   .screen h1{ margin:0; font-size:30px; letter-spacing:1px; color:#e9ffe4; text-shadow:0 0 22px rgba(120,220,90,.35); }
@@ -82,7 +90,7 @@
   .btn.ghost{ background:rgba(255,255,255,.08); box-shadow:none; color:#d5e2d3; font-weight:500; font-size:14px; padding:10px 18px; }
   #deathStats{ font-size:15px; color:#cdd9cc; line-height:1.9; }
   #deathStats b{ color:#fff; font-size:19px }
-  #loading{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#000; color:#8a9; font-size:14px; }
+  #loading{ position:absolute; inset:0; z-index:7; display:flex; align-items:center; justify-content:center; background:#000; color:#8a9; font-size:14px; }
 
   #diag{ position:absolute; bottom:calc(126px + env(safe-area-inset-bottom)); left:8px; right:8px; font-size:10px;
     color:#8f8; font-family:ui-monospace,monospace; white-space:pre-wrap; opacity:.85; text-align:left; direction:ltr; display:none; }
@@ -94,14 +102,17 @@
 <div id="wrap">
   <video id="video" playsinline muted autoplay></video>
   <canvas id="fallback"></canvas>
+  <canvas id="gl"></canvas>
   <canvas id="fx"></canvas>
 
   <div id="hud">
     <div id="topbar">
       <div class="chip" id="scoreBox"><span class="lbl">النقاط</span><b id="score">0</b></div>
+      <div class="chip" id="weaponBox"><span class="lbl">السلاح</span><b id="wpnName">AKM</b><br><button id="switchBtn">تبديل</button></div>
       <div class="chip" id="waveBox"><span class="lbl">الموجة</span><b id="wave">1</b></div>
     </div>
     <button id="gyroBtn">جيروسكوب: مطفي</button>
+    <button id="zoomBtn">تكبير</button>
     <div id="crosshair">
       <div class="dot"></div>
       <div class="t v up"></div><div class="t v dn"></div>
@@ -140,6 +151,9 @@
 
   <div id="loading">جاري التحميل…</div>
 </div>
+<script src="three.min.js"></script>
+<script src="gltf-loader.js"></script>
+<script src="weapons-data.js"></script>
 <script src="game.js"></script>
 </body>
 </html>
