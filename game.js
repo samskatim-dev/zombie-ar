@@ -967,7 +967,7 @@
       inst.position.set(z.x, 0, z.z);
       inst.rotation.y = z.yaw;
       W3.scene.add(inst);
-      z.obj = inst;
+      z.obj = inst; z.had3d = true;
       z.modelH = M.height * z.scale;
       var sh = new THREE.Mesh(W3.decalGeo, W3.shadowMat);
       sh.scale.set(0.95 * z.scale, 1, 0.95 * z.scale);
@@ -1137,6 +1137,20 @@
     m.sp.visible = true; m.sp.position.set(x, y, z);
     m.sp.material.opacity = 0.55;
     m.sp.scale.set(size * 0.35, size * 0.35, 1);
+  }
+
+  function clearWorldFX() {
+    if (!W3.ok) return;
+    for (var i = 0; i < W3.decals.length; i++) { W3.decals[i].active = false; W3.decals[i].mesh.visible = false; }
+    for (var b = 0; b < W3.BLOOD_N; b++) {
+      var p = W3.bleedParts[b]; if (!p.active) continue;
+      p.active = false; W3.bleedAlpha[b] = 0; W3.bleedPos[b * 3 + 1] = -50;
+    }
+    for (var m = 0; m < W3.mistPool.length; m++) { W3.mistPool[m].active = false; W3.mistPool[m].sp.visible = false; }
+    if (W3.bloodPts) {
+      W3.bloodPts.geometry.attributes.position.needsUpdate = true;
+      W3.bloodPts.geometry.attributes.aAlpha.needsUpdate = true;
+    }
   }
 
   function updateWorld3D(dt) {
@@ -1468,7 +1482,7 @@
     var needSprite = false;
     for (var i = 0; i < zombies.length; i++) {
       var z = zombies[i];
-      if (z.obj) continue;
+      if (z.obj || z.had3d) continue;
       needSprite = true;
       var p = project(z.x, 0, z.z);
       if (!p) continue;
@@ -2075,6 +2089,7 @@
     shells.length = 0; puffs.length = 0; popups.length = 0; hitDirs.length = 0; lensBlood.length = 0; expls.length = 0;
     joystick.active = false; joystick.x = 0; joystick.y = 0; joystick.id = null;
     keys.f = 0; keys.b = 0; keys.l = 0; keys.r = 0;
+    clearWorldFX();
     $('startScreen').classList.add('hidden');
     $('deadScreen').classList.add('hidden');
     $('loading').style.display = 'none';
