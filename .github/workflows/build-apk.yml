@@ -21,6 +21,27 @@ jobs:
       ANDROID_HOME: /usr/local/lib/android/sdk
     steps:
       - uses: actions/checkout@v4
+      - name: Patch dead-zombie hit flash in game.js
+        run: |
+          python3 - <<'PY'
+          import io
+          p = 'game.js'
+          s = io.open(p, encoding='utf-8').read()
+          a = "    z.dead = true; z.state = 'dead'; z.deadT = 0;\n    S.kills++;"
+          b = "    z.dead = true; z.state = 'dead'; z.deadT = 0;\n    z.flash = 0; applyFlash(z);\n    S.kills++;"
+          c = "    if (z.dead) {\n      z.deadT += dt;\n      if (z.mixer && z.deadT < 3.4) z.mixer.update(dt);"
+          d = "    if (z.dead) {\n      z.deadT += dt;\n      if (z.flash > 0) { z.flash = 0; applyFlash(z); }\n      if (z.mixer && z.deadT < 3.4) z.mixer.update(dt);"
+          if a in s and c in s:
+              s = s.replace(a, b, 1).replace(c, d, 1)
+              io.open(p, 'w', encoding='utf-8').write(s)
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if ! git diff --quiet -- game.js; then
+            git add game.js
+            git commit -m "Clear hit flash on zombie death (fix dead zombies staying white)"
+            git push
+          fi
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
