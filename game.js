@@ -20,40 +20,47 @@
    *  zombie sprite atlas (procedural cartoon horror, no realistic face)
    * ================================================================== */
   var ZT = {
-    walker: { skin: '#94a97f', skinDk: '#66784f', shirt: '#6b5c4b', shirtDk: '#4a3f33', pants: '#3a3e44', pantsDk: '#26292d', blood: '#6d1a17', h: 1.0, wide: 1.0, speed: 0.95, hp: 30, score: 100 },
-    runner: { skin: '#b39c72', skinDk: '#8a7550', shirt: '#8e3a2b', shirtDk: '#5f241a', pants: '#2f3236', pantsDk: '#1e2023', blood: '#5e1412', h: 1.06, wide: 0.86, speed: 2.2, hp: 20, score: 150 },
-    brute: { skin: '#839087', skinDk: '#58665d', shirt: '#4d4238', shirtDk: '#312a23', pants: '#26292c', pantsDk: '#171a1c', blood: '#5b1613', h: 1.3, wide: 1.34, speed: 0.62, hp: 95, score: 300 },
-    boss: { skin: '#5d6a60', skinDk: '#3d4841', shirt: '#3b2828', shirtDk: '#241616', pants: '#15171a', pantsDk: '#0b0c0e', blood: '#7a0f0c', h: 1.55, wide: 1.44, speed: 0.55, hp: 320, score: 1200, eyes: '#ff3a25' }
+    walker: { skin: '#a9be8e', skinDk: '#7b8f5f', shirt: '#7a6a54', shirtDk: '#564a3b', pants: '#454a52', pantsDk: '#2f3338', blood: '#7d1f1b', h: 1.0, wide: 1.0, speed: 1.0, hp: 30, score: 100 },
+    runner: { skin: '#c6ad7f', skinDk: '#9a8358', shirt: '#a34733', shirtDk: '#6f2b1e', pants: '#383c41', pantsDk: '#25282c', blood: '#6b1714', h: 1.04, wide: 0.86, speed: 2.25, hp: 20, score: 150 },
+    brute: { skin: '#95a29b', skinDk: '#6b7a72', shirt: '#5b4e42', shirtDk: '#3c322a', pants: '#2e3236', pantsDk: '#1d2023', blood: '#691a16', h: 1.3, wide: 1.34, speed: 0.65, hp: 95, score: 300 },
+    boss: { skin: '#6f7d72', skinDk: '#4a564d', shirt: '#4a3030', shirtDk: '#2c1c1c', pants: '#1b1e21', pantsDk: '#101214', blood: '#8c1210', h: 1.55, wide: 1.42, speed: 0.58, hp: 320, score: 1200, eyes: '#ff4a34' }
   };
   var TYPES = ['walker', 'runner', 'brute', 'boss'];
-  var WALK_F = 10, DEATH_F = 6, FRAME_W = 112, FRAME_H = 224, FRAMES = WALK_F + DEATH_F;
+  var WALK_F = 10, DEATH_F = 6, FRAME_W = 148, FRAME_H = 224, FRAMES = WALK_F + DEATH_F;
+  var ASPECT = FRAME_W / FRAME_H;
 
   function paintZombie(g, T, frame) {
-    var cx = FRAME_W / 2, groundY = FRAME_H - 4;
+    var cx = FRAME_W / 2, groundY = FRAME_H - 6;
     var dying = frame >= WALK_F;
     var dt = dying ? (frame - WALK_F) / (DEATH_F - 1) : 0;
     var phase = dying ? Math.PI * 0.35 : (frame / WALK_F) * Math.PI * 2;
 
-    var bs = 0.78 * T.h;
-    var legLen = 74 * bs, torsoH = 58 * bs, headR = 20 * bs;
+    var bs = 1.25;                 // body units are the same pixels for every type
     var wide = T.wide;
+    var legLen = 74 * bs, torsoH = 58 * bs, headR = 20 * bs;
 
     g.save();
     if (dying) {
       g.translate(cx, groundY);
-      g.rotate(-dt * 1.4);
-      g.translate(-cx, -groundY + dt * 12 * bs);
-      g.globalAlpha = 1 - dt * 0.5;
+      g.rotate(-dt * 0.95);
+      g.translate(-cx, -groundY);
+      g.globalAlpha = 1 - dt * 0.42;
     }
 
-    var sway = Math.sin(phase) * 2.2 * bs + (dying ? dt * 10 * bs : 0);
+    var sway = Math.sin(phase) * 2.2 * bs + (dying ? dt * 14 * bs : 0);
     var bob = Math.abs(Math.sin(phase)) * 2.4 * bs;
     var hipY = groundY - legLen;
     var shoulderY = hipY - torsoH + bob * 0.5;
 
-    if (!dying) {
-      g.fillStyle = 'rgba(0,0,0,.35)';
-      g.beginPath(); g.ellipse(cx, groundY + 1, 20 * bs * wide, 5 * bs, 0, 0, 7); g.fill();
+    // blood pool when falling
+    if (dying) {
+      g.globalAlpha = (1 - dt * 0.42) * 0.7;
+      g.fillStyle = T.blood;
+      g.beginPath(); g.ellipse(cx + 18 * bs, groundY - 2, 26 * bs * dt, 7 * bs, 0, 0, 7); g.fill();
+      g.globalAlpha = 1 - dt * 0.42;
+    } else {
+      g.fillStyle = 'rgba(0,0,0,.38)';
+      g.beginPath(); g.ellipse(cx, groundY + 1, 22 * bs * wide, 5.5 * bs, 0, 0, 7); g.fill();
     }
 
     var swingA = Math.sin(phase) * 0.5, swingB = -swingA;
@@ -67,12 +74,12 @@
       var footY = groundY - Math.max(0, Math.sin(sw + 0.7)) * 6 * bs;
       if (footY > groundY) footY = groundY;
       g.lineCap = 'round'; g.lineJoin = 'round';
-      g.strokeStyle = '#141914'; g.lineWidth = (10 * bs * wide) + 4;
+      g.strokeStyle = '#10160f'; g.lineWidth = (10 * bs * wide) + 5;
       g.beginPath(); g.moveTo(hipX, hipY); g.lineTo(kneeX, kneeY); g.lineTo(footX, footY); g.stroke();
       g.strokeStyle = li ? T.pants : T.pantsDk; g.lineWidth = 10 * bs * wide;
       g.beginPath(); g.moveTo(hipX, hipY); g.lineTo(kneeX, kneeY); g.lineTo(footX, footY); g.stroke();
-      g.fillStyle = '#1a1b1d';
-      g.beginPath(); g.ellipse(footX + 2 * bs, footY - 1, 8.5 * bs, 4 * bs, 0, 0, 7); g.fill();
+      g.fillStyle = '#202226';
+      g.beginPath(); g.ellipse(footX + 2 * bs, footY - 1, 8.5 * bs, 4.5 * bs, 0, 0, 7); g.fill();
     }
 
     var tw = 21 * bs * wide;
@@ -87,10 +94,10 @@
     g.closePath();
     g.fillStyle = T.shirt; g.fill();
     var grd = g.createLinearGradient(cx, shoulderY, cx, hipY);
-    grd.addColorStop(0, 'rgba(255,255,255,.08)');
-    grd.addColorStop(1, 'rgba(0,0,0,.36)');
+    grd.addColorStop(0, 'rgba(255,255,255,.12)');
+    grd.addColorStop(1, 'rgba(0,0,0,.28)');
     g.fillStyle = grd; g.fill();
-    g.strokeStyle = '#151a14'; g.lineWidth = 3; g.stroke();
+    g.strokeStyle = '#10160f'; g.lineWidth = 4; g.stroke();
 
     g.fillStyle = T.skin;
     g.beginPath();
@@ -112,13 +119,13 @@
       var handX = elbowX + side * 4 * bs;
       var handY = elbowY + 19 * bs - Math.abs(armSw) * 5 * bs;
       g.lineCap = 'round'; g.lineJoin = 'round';
-      g.strokeStyle = '#141914'; g.lineWidth = (8 * bs * wide) + 4;
+      g.strokeStyle = '#10160f'; g.lineWidth = (8 * bs * wide) + 5;
       g.beginPath(); g.moveTo(shX, shoulderY + 4 * bs); g.lineTo(elbowX, elbowY); g.lineTo(handX, handY); g.stroke();
       g.strokeStyle = ai ? T.skinDk : T.skin; g.lineWidth = 8 * bs * wide;
       g.beginPath(); g.moveTo(shX, shoulderY + 4 * bs); g.lineTo(elbowX, elbowY); g.lineTo(handX, handY); g.stroke();
       g.fillStyle = T.skinDk;
-      g.beginPath(); g.arc(handX, handY, 5 * bs * wide, 0, 7); g.fill();
-      g.strokeStyle = '#141914'; g.lineWidth = 2; g.stroke();
+      g.beginPath(); g.arc(handX, handY, 5.5 * bs * wide, 0, 7); g.fill();
+      g.strokeStyle = '#10160f'; g.lineWidth = 2.5; g.stroke();
     }
 
     g.fillStyle = T.skinDk;
@@ -127,33 +134,34 @@
     var hx = cx + sway * 0.3, hy = shoulderY - headR * 0.86 - bob * 0.3;
     g.save();
     g.translate(hx, hy);
-    g.rotate(Math.sin(phase) * 0.08 + (dying ? -dt * 0.5 : 0));
+    g.rotate(Math.sin(phase) * 0.08 + (dying ? -dt * 0.45 : 0));
     var hr = headR;
-    var hg = g.createRadialGradient(-hr * 0.35, -hr * 0.45, hr * 0.15, 0, 0, hr * 1.2);
+    var hg = g.createRadialGradient(-hr * 0.35, -hr * 0.45, hr * 0.15, 0, 0, hr * 1.25);
     hg.addColorStop(0, T.skin); hg.addColorStop(1, T.skinDk);
     g.fillStyle = hg;
-    g.beginPath(); g.ellipse(0, 0, hr * 0.9, hr, 0, 0, 7); g.fill();
-    g.strokeStyle = '#141914'; g.lineWidth = 3; g.stroke();
+    g.beginPath(); g.ellipse(0, 0, hr * 0.92, hr, 0, 0, 7); g.fill();
+    g.strokeStyle = '#10160f'; g.lineWidth = 3.5; g.stroke();
 
     g.fillStyle = T.skinDk;
     g.beginPath(); g.ellipse(0, hr * 0.52, hr * 0.6, hr * 0.4, 0, 0, 7); g.fill();
-    g.strokeStyle = '#141914'; g.lineWidth = 2; g.stroke();
+    g.strokeStyle = '#10160f'; g.lineWidth = 2.5; g.stroke();
 
-    g.fillStyle = 'rgba(6,8,6,.94)';
+    g.fillStyle = 'rgba(8,10,8,.95)';
     g.beginPath(); g.ellipse(-hr * 0.35, -hr * 0.16, hr * 0.27, hr * 0.21, -0.16, 0, 7); g.fill();
     g.beginPath(); g.ellipse(hr * 0.33, -hr * 0.18, hr * 0.25, hr * 0.2, 0.16, 0, 7); g.fill();
-    if (T.eyes) {
-      g.fillStyle = T.eyes;
-      g.beginPath(); g.arc(-hr * 0.35, -hr * 0.16, hr * 0.1, 0, 7); g.fill();
-      g.beginPath(); g.arc(hr * 0.33, -hr * 0.18, hr * 0.09, 0, 7); g.fill();
+    if (!dying) {
+      g.fillStyle = T.eyes || 'rgba(255,90,60,.55)';
+      var er = T.eyes ? hr * 0.1 : hr * 0.07;
+      g.beginPath(); g.arc(-hr * 0.35, -hr * 0.16, er, 0, 7); g.fill();
+      g.beginPath(); g.arc(hr * 0.33, -hr * 0.18, er * 0.92, 0, 7); g.fill();
     }
     var mw = hr * 0.45, mh = hr * 0.28 + Math.abs(Math.sin(phase * 1.7)) * hr * 0.1;
-    g.fillStyle = '#190c0c';
+    g.fillStyle = '#1b0d0d';
     g.beginPath(); g.ellipse(0, hr * 0.5, mw, mh, 0, 0, 7); g.fill();
-    g.fillStyle = '#e6ddc2';
-    for (var t = -2; t <= 2; t++) g.fillRect(t * mw * 0.36 - 1.5, hr * 0.5 - mh * 0.72, 3, mh * 0.4);
+    g.fillStyle = '#eae2c8';
+    for (var t = -2; t <= 2; t++) g.fillRect(t * mw * 0.36 - 1.6, hr * 0.5 - mh * 0.72, 3.2, mh * 0.4);
     g.fillStyle = T.blood;
-    g.fillRect(-1.4, hr * 0.5 + mh * 0.35, 2.8, hr * 0.3);
+    g.fillRect(-1.5, hr * 0.5 + mh * 0.35, 3, hr * 0.32);
     g.restore();
     g.restore();
   }
@@ -290,6 +298,7 @@
   var cam = { x: 0, y: 1.55, z: 0, yaw: 0, pitch: -0.04, fov: 74 };
   var atlases = {};
   var zombies = [], rings = [], parts = [], tracers = [];
+  var crossNodes = null;
 
   var S = {
     playing: false, dead: false, started: false, paused: false,
@@ -297,7 +306,7 @@
     score: 0, kills: 0, wave: 0, toSpawn: 0, spawnTimer: 0, breakTimer: 0, mode: 'idle',
     dragYaw: 0, dragPitch: 0, gyroYaw: 0, gyroPitch: 0, gyroOn: false,
     shake: 0, flash: 0, hitMark: 0, t: 0, last: 0, fpsAcc: 0, fpsN: 0, fps: 0,
-    shots: 0, hits: 0, best: 0, headshots: 0
+    shots: 0, hits: 0, best: 0, headshots: 0, hot: false
   };
 
   function focal() { return (VH * 0.5) / Math.tan(cam.fov * Math.PI / 360); }
@@ -324,7 +333,7 @@
       type: type, T: T, dist: dist, angle: angle, wob: Math.random() * 6.28,
       x: 0, z: 0, hp: T.hp, maxHp: T.hp, dead: false, deadT: 0, animT: Math.random(),
       speed: T.speed * (0.9 + Math.random() * 0.22), attackCd: 0.4,
-      worldH: 1.72 * T.h, wide: T.wide, growlT: 0.6 + Math.random() * 2.4
+      worldH: 1.82 * T.h, wide: T.wide, growlT: 0.6 + Math.random() * 2.4
     };
     zombies.push(z);
     return z;
@@ -340,7 +349,7 @@
   function startWave(n) {
     S.wave = n; S.mode = 'wave';
     S.toSpawn = 4 + Math.round(n * 2.1);
-    S.spawnTimer = 0.5; S.breakTimer = 0;
+    S.spawnTimer = 0.4; S.breakTimer = 0;
     banner('الموجة ' + n, 1500);
     Snd.wave();
     setHUD();
@@ -360,15 +369,31 @@
     if (aliveCount() >= maxAlive) return;
     var type = pickType();
     var angle = cam.yaw + (Math.random() - 0.5) * 1.9;
-    var dist = 8 + Math.random() * 5;
+    var dist = 7 + Math.random() * 4.5;
     rings.push({ a: angle, d: dist, t: 0 });
     var ty = type, an = angle, dd = dist;
     setTimeout(function () {
       if (!S.playing || S.dead) return;
       spawnZombie(ty, dd, an);
       Snd.growl(Math.sin(an) * 0.6, 0.14, ty);
-    }, 420);
+    }, 380);
     S.toSpawn--;
+  }
+
+  function findTarget() {
+    var cx = VW / 2, cy = VH / 2, best = null, bestD = 1e9;
+    for (var i = 0; i < zombies.length; i++) {
+      var z = zombies[i];
+      if (z.dead) continue;
+      var torso = project(z.x, z.worldH * 0.6, z.z);
+      if (!torso) continue;
+      var wpx = z.worldH * torso.k * ASPECT * z.wide;
+      var d = Math.hypot(torso.x - cx, torso.y - cy);
+      if (d < Math.max(20, wpx * 0.85) && torso.d * 2 + d < bestD) {
+        bestD = torso.d * 2 + d; best = { z: z, p: torso, wpx: wpx };
+      }
+    }
+    return best;
   }
 
   function fire() {
@@ -378,27 +403,15 @@
     Snd.shoot(); setHUD();
 
     var cx = VW / 2, cy = VH / 2;
-    var best = null, bestD = 1e9;
-    for (var i = 0; i < zombies.length; i++) {
-      var z = zombies[i];
-      if (z.dead) continue;
-      var torso = project(z.x, z.worldH * 0.62, z.z);
-      if (!torso) continue;
-      var wpx = z.worldH * 0.55 * torso.k * z.wide;
-      var d = Math.hypot(torso.x - cx, torso.y - cy);
-      if (d < Math.max(14, wpx * 0.62) && torso.d * 2 + d < bestD) {
-        bestD = torso.d * 2 + d; best = { z: z, p: torso, wpx: wpx };
-      }
-    }
+    var best = findTarget();
     if (best) {
       S.hits++;
-      var headY = best.p.y - best.wpx * 0.22;
-      var head = (cy < headY);
-      var dmg = head ? 30 : 14;
+      var head = (cy < best.p.y - best.wpx * 0.28);
       if (head) S.headshots++;
-      hitZombie(best.z, dmg, best.p.x, best.p.y, head);
+      hitZombie(best.z, head ? 30 : 14, best.p.x, best.p.y, head);
       S.hitMark = 0.16;
       tracer(cx + (Math.random() - 0.5) * 30, VH * 0.94, best.p.x, best.p.y);
+      if (navigator.vibrate) { try { navigator.vibrate(12); } catch (e) { } }
     } else {
       tracer(cx + (Math.random() - 0.5) * 30, VH * 0.94, cx + (Math.random() - 0.5) * 26, cy + (Math.random() - 0.5) * 26);
       burst(cx + (Math.random() - 0.5) * 24, cy + (Math.random() - 0.5) * 24, 4, '#9aa08f', 0.5);
@@ -409,7 +422,7 @@
   function hitZombie(z, dmg, sx, sy, head) {
     z.hp -= dmg;
     Snd.impact(0);
-    burst(sx, sy, head ? 10 : 5, '#7a1512', 0.95);
+    burst(sx, sy, head ? 10 : 5, '#8c1a16', 0.95);
     if (z.hp <= 0) killZombie(z);
   }
   function killZombie(z) {
@@ -418,7 +431,7 @@
     S.kills++; S.score += z.T.score;
     Snd.death(); setHUD();
     var p = project(z.x, z.worldH * 0.5, z.z);
-    if (p) burst(p.x, p.y, 14, '#6d1a17', 1.1);
+    if (p) burst(p.x, p.y, 14, '#7d1f1b', 1.1);
   }
   function reload() {
     if (S.reloading > 0 || S.ammo === S.mag || S.dead) return;
@@ -452,10 +465,10 @@
       var rzp = project(Math.sin(rg.a) * rg.d, 0, -Math.cos(rg.a) * rg.d + 0.3);
       var ex = rxp ? Math.abs(rxp.x - p0.x) / 0.3 * (0.32 + rg.t * 0.5) : 12;
       var ey = rzp ? Math.abs(rzp.y - p0.y) / 0.3 * (0.32 + rg.t * 0.5) : 6;
-      ctx2d.strokeStyle = 'rgba(206,64,44,' + Math.max(0, 0.55 * (1 - rg.t)) + ')';
-      ctx2d.lineWidth = 2;
+      ctx2d.strokeStyle = 'rgba(214,70,50,' + Math.max(0, 0.7 * (1 - rg.t)) + ')';
+      ctx2d.lineWidth = 2.5;
       ctx2d.beginPath(); ctx2d.ellipse(p0.x, p0.y, Math.max(3, ex), Math.max(2, ey), 0, 0, 7); ctx2d.stroke();
-      ctx2d.fillStyle = 'rgba(150,20,10,' + Math.max(0, 0.18 * (1 - rg.t)) + ')';
+      ctx2d.fillStyle = 'rgba(170,26,14,' + Math.max(0, 0.22 * (1 - rg.t)) + ')';
       ctx2d.beginPath(); ctx2d.ellipse(p0.x, p0.y, Math.max(2, ex * 0.8), Math.max(1, ey * 0.8), 0, 0, 7); ctx2d.fill();
     }
 
@@ -470,27 +483,21 @@
     }
     list.sort(function (a, b) { return b.p.d - a.p.d; });
 
-    var canFilter = typeof ctx2d.filter === 'string';
     for (var li = 0; li < list.length; li++) {
       var it = list[li], zz = it.z, pp = it.p;
       var atlas = atlases[zz.type];
       var frame;
       if (zz.dead) frame = Math.min(WALK_F + DEATH_F - 1, WALK_F + Math.floor(zz.deadT * 9));
       else frame = Math.floor(zz.animT * 8) % WALK_F;
-      var hp = it.hpx, wp = hp * (FRAME_W / FRAME_H);
-      if (canFilter) {
-        var bri = Math.max(0.42, 1 - pp.d * 0.045);
-        ctx2d.filter = bri > 0.995 ? 'none' : 'brightness(' + bri.toFixed(2) + ')';
-      }
+      var hp = it.hpx, wp = hp * ASPECT;
       ctx2d.drawImage(atlas, frame * FRAME_W, 0, FRAME_W, FRAME_H, pp.x - wp / 2, pp.y - hp, wp, hp);
-      if (canFilter) ctx2d.filter = 'none';
     }
 
     for (var ti = tracers.length - 1; ti >= 0; ti--) {
       var tr = tracers[ti]; tr.t += dt;
       if (tr.t > 0.09) { tracers.splice(ti, 1); continue; }
       var a1 = 1 - tr.t / 0.09;
-      ctx2d.strokeStyle = 'rgba(255,228,170,' + (0.6 * a1) + ')';
+      ctx2d.strokeStyle = 'rgba(255,228,170,' + (0.65 * a1) + ')';
       ctx2d.lineWidth = 2;
       ctx2d.beginPath(); ctx2d.moveTo(tr.x1, tr.y1); ctx2d.lineTo(tr.x2, tr.y2); ctx2d.stroke();
     }
@@ -507,9 +514,9 @@
     ctx2d.globalAlpha = 1;
 
     if (S.hitMark > 0) {
-      var cx = VW / 2, cy = VH / 2, k = 12;
+      var cx = VW / 2, cy = VH / 2, k = 13;
       ctx2d.strokeStyle = 'rgba(255,255,255,' + Math.min(1, S.hitMark * 6) + ')';
-      ctx2d.lineWidth = 2.2;
+      ctx2d.lineWidth = 2.4;
       ctx2d.beginPath();
       ctx2d.moveTo(cx - k, cy - k); ctx2d.lineTo(cx - 3, cy - 3);
       ctx2d.moveTo(cx + k, cy - k); ctx2d.lineTo(cx + 3, cy - 3);
@@ -541,6 +548,15 @@
     el.textContent = txt; el.style.opacity = 1;
     clearTimeout(el._t);
     el._t = setTimeout(function () { el.style.opacity = 0; }, ms || 1500);
+  }
+
+  function markHot(hot) {
+    if (hot === S.hot) return;
+    S.hot = hot;
+    if (!crossNodes) crossNodes = document.querySelectorAll('#crosshair .t, #crosshair .dot');
+    for (var i = 0; i < crossNodes.length; i++) {
+      crossNodes[i].style.background = hot ? 'rgba(255,92,66,.95)' : '';
+    }
   }
 
   function damagePlayer(n) {
@@ -583,7 +599,7 @@
 
       if (S.reloading > 0) {
         S.reloading -= dt;
-        if (S.reloading <= 0) { S.reloading = 0; }
+        if (S.reloading <= 0) S.reloading = 0;
       }
 
       if (S.mode === 'wave') {
@@ -606,7 +622,7 @@
         var z = zombies[i];
         if (z.dead) {
           z.deadT += dt;
-          if (z.deadT > 2.6) zombies.splice(i, 1);
+          if (z.deadT > 3.2) zombies.splice(i, 1);
           continue;
         }
         z.dist -= z.speed * dt;
@@ -629,6 +645,7 @@
         }
       }
       if (near && Math.random() < dt * 1.5) Snd.breath(Math.sin(near.angle) * 0.6, 0.045);
+      markHot(!!findTarget());
     }
 
     for (var r = rings.length - 1; r >= 0; r--) {
@@ -650,12 +667,12 @@
     g.setTransform(PR, 0, 0, PR, 0, 0);
     var W = VW, H = VH, horizon = H * 0.56;
     var wall = g.createLinearGradient(0, 0, 0, horizon);
-    wall.addColorStop(0, '#0c100e'); wall.addColorStop(1, '#1a221f');
+    wall.addColorStop(0, '#141a17'); wall.addColorStop(1, '#26302b');
     g.fillStyle = wall; g.fillRect(0, 0, W, horizon);
     var floor = g.createLinearGradient(0, horizon, 0, H);
-    floor.addColorStop(0, '#151a17'); floor.addColorStop(1, '#070907');
+    floor.addColorStop(0, '#202723'); floor.addColorStop(1, '#0c0f0d');
     g.fillStyle = floor; g.fillRect(0, horizon, W, H - horizon);
-    g.strokeStyle = 'rgba(120,145,120,.075)'; g.lineWidth = 1;
+    g.strokeStyle = 'rgba(150,175,150,.11)'; g.lineWidth = 1;
     for (var i = -6; i <= 6; i++) {
       g.beginPath(); g.moveTo(W / 2 + i * W * 0.018, horizon); g.lineTo(W / 2 + i * W * 0.26, H); g.stroke();
     }
@@ -663,17 +680,17 @@
       var y = horizon + Math.pow(j / 7, 2.3) * (H - horizon);
       g.beginPath(); g.moveTo(0, y); g.lineTo(W, y); g.stroke();
     }
-    g.fillStyle = 'rgba(150,190,210,.12)';
+    g.fillStyle = 'rgba(170,205,220,.16)';
     g.fillRect(W * 0.06, H * 0.1, W * 0.24, H * 0.3);
-    g.strokeStyle = 'rgba(180,210,220,.16)'; g.lineWidth = 3;
+    g.strokeStyle = 'rgba(190,220,230,.2)'; g.lineWidth = 3;
     g.strokeRect(W * 0.06, H * 0.1, W * 0.24, H * 0.3);
     g.beginPath(); g.moveTo(W * 0.18, H * 0.1); g.lineTo(W * 0.18, H * 0.4); g.stroke();
     g.beginPath(); g.moveTo(W * 0.06, H * 0.25); g.lineTo(W * 0.3, H * 0.25); g.stroke();
-    g.fillStyle = '#090c0a';
+    g.fillStyle = '#101512';
     g.fillRect(W * 0.66, horizon - H * 0.15, W * 0.3, H * 0.15);
     g.fillRect(W * 0.7, H * 0.43, W * 0.06, H * 0.12);
-    var v = g.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.12, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.8)');
+    var v = g.createRadialGradient(W * 0.5, H * 0.45, Math.min(W, H) * 0.14, W * 0.5, H * 0.5, Math.max(W, H) * 0.72);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.62)');
     g.fillStyle = v; g.fillRect(0, 0, W, H);
     fbDrawn = true;
   }
@@ -821,7 +838,7 @@
         fire();
       }
       rounds++;
-      if (rounds > 45) { clearInterval(iv); logit('selftest finished'); }
+      if (rounds > 60) { clearInterval(iv); logit('selftest finished'); }
     }, 380);
   }
 
