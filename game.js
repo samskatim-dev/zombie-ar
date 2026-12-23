@@ -20,10 +20,14 @@
    *  zombie sprite atlas (procedural cartoon horror, no realistic face)
    * ================================================================== */
   var ZT = {
-    walker: { skin: '#94a97f', skinDk: '#66784f', shirt: '#6b5c4b', shirtDk: '#4a3f33', pants: '#3a3e44', pantsDk: '#26292d', blood: '#6d1a17', h: 1.0, wide: 1.0, speed: 0.95, hp: 30, score: 100 },
-    runner: { skin: '#b39c72', skinDk: '#8a7550', shirt: '#8e3a2b', shirtDk: '#5f241a', pants: '#2f3236', pantsDk: '#1e2023', blood: '#5e1412', h: 1.06, wide: 0.86, speed: 2.2, hp: 20, score: 150 },
-    brute: { skin: '#839087', skinDk: '#58665d', shirt: '#4d4238', shirtDk: '#312a23', pants: '#26292c', pantsDk: '#171a1c', blood: '#5b1613', h: 1.3, wide: 1.34, speed: 0.62, hp: 95, score: 300 },
-    boss: { skin: '#5d6a60', skinDk: '#3d4841', shirt: '#3b2828', shirtDk: '#241616', pants: '#15171a', pantsDk: '#0b0c0e', blood: '#7a0f0c', h: 1.55, wide: 1.44, speed: 0.55, hp: 320, score: 1200, eyes: '#ff3a25' }
+    walker: { skin: '#94a97f', skinDk: '#66784f', shirt: '#6b5c4b', shirtDk: '#4a3f33', pants: '#3a3e44', pantsDk: '#26292d', blood: '#6d1a17', h: 1.0, wide: 1.0, speed: 0.95, hp: 30, score: 100,
+      spr: 'z_walker.png', fw: 128, fh: 256, aspect: 0.5, span: 1.87 },
+    runner: { skin: '#b39c72', skinDk: '#8a7550', shirt: '#8e3a2b', shirtDk: '#5f241a', pants: '#2f3236', pantsDk: '#1e2023', blood: '#5e1412', h: 1.06, wide: 0.86, speed: 2.2, hp: 20, score: 150,
+      spr: 'z_runner.png', fw: 128, fh: 256, aspect: 0.5, span: 1.778 },
+    brute: { skin: '#839087', skinDk: '#58665d', shirt: '#4d4238', shirtDk: '#312a23', pants: '#26292c', pantsDk: '#171a1c', blood: '#5b1613', h: 1.3, wide: 1.34, speed: 0.62, hp: 95, score: 300,
+      spr: 'z_brute.png', fw: 182, fh: 256, aspect: 0.7109, span: 2.14 },
+    boss: { skin: '#5d6a60', skinDk: '#3d4841', shirt: '#3b2828', shirtDk: '#241616', pants: '#15171a', pantsDk: '#0b0c0e', blood: '#7a0f0c', h: 1.55, wide: 1.44, speed: 0.55, hp: 320, score: 1200, eyes: '#ff3a25',
+      spr: 'z_boss.png', fw: 128, fh: 256, aspect: 0.5, span: 1.925 }
   };
   var TYPES = ['walker', 'runner', 'brute', 'boss'];
   var WALK_F = 10, DEATH_F = 6, FRAME_W = 112, FRAME_H = 224, FRAMES = WALK_F + DEATH_F;
@@ -178,6 +182,32 @@
       g.restore();
     }
     return c;
+  }
+
+  // realistic zombie sprite atlases (pre-rendered from CC BY 4.0 3D models; procedural art kept only as fallback)
+  function makeFallbackAtlas(type) {
+    return { img: buildAtlas(type), fw: FRAME_W, fh: FRAME_H, aspect: FRAME_W / FRAME_H, walk: WALK_F, death: DEATH_F, real: false };
+  }
+  function realAtlases() {
+    var n = 0;
+    for (var k in atlases) if (atlases[k] && atlases[k].real) n++;
+    return n;
+  }
+  function loadAtlases() {
+    for (var i = 0; i < TYPES.length; i++) {
+      (function (type) {
+        var T = ZT[type];
+        if (!T.spr) { atlases[type] = makeFallbackAtlas(type); return; }
+        var im = new Image();
+        im.onload = function () {
+          if (im.naturalWidth < 32) { fail('atlas ' + type, 'empty'); atlases[type] = makeFallbackAtlas(type); return; }
+          atlases[type] = { img: im, fw: T.fw, fh: T.fh, aspect: T.aspect, walk: WALK_F, death: DEATH_F, real: true };
+          logit('atlas ok: ' + type + ' ' + im.naturalWidth + 'x' + im.naturalHeight);
+        };
+        im.onerror = function () { fail('atlas ' + type, 'load failed'); atlases[type] = makeFallbackAtlas(type); };
+        im.src = T.spr;
+      })(TYPES[i]);
+    }
   }
 
   /* ================================================================== *
@@ -389,7 +419,7 @@
       type: type, T: T, dist: dist, angle: angle, wob: Math.random() * 6.28,
       x: 0, z: 0, hp: T.hp, maxHp: T.hp, dead: false, deadT: 0, animT: Math.random(),
       speed: T.speed * (0.9 + Math.random() * 0.22), attackCd: 0.4,
-      worldH: 1.72 * T.h, wide: T.wide, growlT: 0.6 + Math.random() * 2.4
+      worldH: (T.span || (1.72 * T.h)), wide: T.wide, growlT: 0.6 + Math.random() * 2.4
     };
     zombies.push(z);
     return z;
@@ -848,17 +878,17 @@
     var canFilter = typeof ctx2d.filter === 'string';
     for (var li = 0; li < list.length; li++) {
       var it = list[li], zz = it.z, pp = it.p;
-      var atlas = atlases[zz.type];
+      var atlas = atlases[zz.type] || (atlases[zz.type] = makeFallbackAtlas(zz.type));
       var frame;
       if (zz.dead) {
-        frame = Math.min(WALK_F + DEATH_F - 1, WALK_F + Math.floor(zz.deadT * 9));
-      } else frame = Math.floor(zz.animT * 8) % WALK_F;
-      var hp = it.hpx, wp = hp * (FRAME_W / FRAME_H);
+        frame = Math.min(atlas.walk + atlas.death - 1, atlas.walk + Math.floor(zz.deadT * 9));
+      } else frame = Math.floor(zz.animT * 8) % atlas.walk;
+      var hp = it.hpx, wp = hp * atlas.aspect;
       if (canFilter) {
         var bri = Math.max(0.42, 1 - pp.d * 0.045);
         ctx2d.filter = bri > 0.995 ? 'none' : 'brightness(' + bri.toFixed(2) + ')';
       }
-      ctx2d.drawImage(atlas, frame * FRAME_W, 0, FRAME_W, FRAME_H, pp.x - wp / 2, pp.y - hp, wp, hp);
+      ctx2d.drawImage(atlas.img, frame * atlas.fw, 0, atlas.fw, atlas.fh, pp.x - wp / 2, pp.y - hp, wp, hp);
       if (canFilter) ctx2d.filter = 'none';
       // hit flash / boss glow
       if (!zz.dead && zz.hp < zz.maxHp && zz.hp > 0 && pp.d < 8) { }
@@ -962,6 +992,7 @@
     requestAnimationFrame(tick);
     var dt = S.last ? Math.min(0.05, (ts - S.last) / 1000) : 0.016;
     S.last = ts; S.t += dt;
+    if (window.innerWidth !== lastVW || window.innerHeight !== lastVH || screenAngle() !== lastOrient) resize();
 
     S.fpsAcc += dt; S.fpsN++;
     if (S.fpsAcc > 0.5) { S.fps = Math.round(S.fpsN / S.fpsAcc); S.fpsAcc = 0; S.fpsN = 0; }
@@ -1093,20 +1124,42 @@
     drawFallback();
     logit('camera: fallback (' + reason + ')');
   }
+  var camStream = null, camOri = -1;
   function startCamera() {
     var video = $('video');
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { useFallback('no api'); return; }
+    camOri = screenAngle();
     navigator.mediaDevices.getUserMedia({
       video: { facingMode: { ideal: 'environment' }, width: { ideal: 1280 }, height: { ideal: 960 } },
       audio: false
     }).then(function (stream) {
+      camStream = stream;
       video.srcObject = stream;
+      video.onloadedmetadata = function () {
+        logit('video: ' + video.videoWidth + 'x' + video.videoHeight + ' ori=' + camOri);
+        resize();
+      };
       return video.play().catch(function () { });
     }).then(function () {
       video.style.display = 'block';
       $('fallback').style.display = 'none';
-      logit('camera: live');
+      logit('camera: live ori=' + camOri);
     }).catch(function (e) { useFallback((e && e.name) || 'blocked'); });
+  }
+  function restartCamera() {
+    if (!camStream) return;
+    try { camStream.getTracks().forEach(function (t) { t.stop(); }); } catch (e) { }
+    camStream = null;
+    startCamera();
+  }
+  function onScreenRotate() {
+    drag = null;
+    lastOrient = screenAngle();
+    setTimeout(resize, 60);
+    setTimeout(function () {
+      resize();
+      if (camStream && screenAngle() !== camOri) restartCamera();
+    }, 380);
   }
 
   /* ================================================================== *
@@ -1238,6 +1291,8 @@
       ' guns=' + GL.loaded + '/' + WEAPONS.length +
       ' gunVis=' + ((GL.ok && W._obj && W._obj.visible) ? 1 : 0) +
       ' zoom=' + (S.zoomOn ? 1 : 0) +
+      ' ori=' + screenAngle() + ' view=' + VW + 'x' + VH +
+      ' atl=' + realAtlases() + '/' + TYPES.length +
       (diagLines.length ? '\n' + diagLines.slice(-5).join('\n') : '');
   }
   function runSelfTest() {
@@ -1245,9 +1300,9 @@
     var waited = 0;
     var boot = setInterval(function () {
       waited += 200;
-      if (GL.loaded >= WEAPONS.length || waited > 8000) {
+      if ((GL.loaded >= WEAPONS.length && realAtlases() >= TYPES.length) || waited > 8000) {
         clearInterval(boot);
-        logit('selftest start: guns=' + GL.loaded + '/' + WEAPONS.length);
+        logit('selftest start: guns=' + GL.loaded + '/' + WEAPONS.length + ' atl=' + realAtlases() + '/' + TYPES.length);
         beginPlay();
         S.maxHp = 100000; S.hp = 100000;
         var rounds = 0, lastSwitch = 0;
@@ -1278,8 +1333,20 @@
   /* ================================================================== *
    *  boot
    * ================================================================== */
+  var lastVW = 0, lastVH = 0, lastOrient = -1;
+  function screenAngle() {
+    var a = 0;
+    try {
+      if (window.screen && screen.orientation && typeof screen.orientation.angle === 'number') a = screen.orientation.angle;
+      else if (typeof window.orientation === 'number') a = window.orientation;
+    } catch (e) { a = 0; }
+    return ((Math.round(a / 90) * 90) % 360 + 360) % 360;
+  }
   function resize() {
-    VW = window.innerWidth; VH = window.innerHeight;
+    var de = document.documentElement;
+    VW = Math.max(1, Math.round(window.innerWidth || (de && de.clientWidth) || 1));
+    VH = Math.max(1, Math.round(window.innerHeight || (de && de.clientHeight) || 1));
+    lastVW = VW; lastVH = VH; lastOrient = screenAngle();
     PR = Math.min(window.devicePixelRatio || 1, 1.5);
     cvs.width = Math.round(VW * PR); cvs.height = Math.round(VH * PR);
     cvs.style.width = VW + 'px'; cvs.style.height = VH + 'px';
@@ -1294,7 +1361,7 @@
 
   function boot() {
     resize();
-    for (var i = 0; i < TYPES.length; i++) atlases[TYPES[i]] = buildAtlas(TYPES[i]);
+    loadAtlases();
     bindControls();
     initGL();
     setHUD();
@@ -1306,7 +1373,13 @@
     });
     $('againBtn').addEventListener('click', function () { beginPlay(); });
     window.addEventListener('resize', resize);
-    window.addEventListener('orientationchange', function () { setTimeout(resize, 250); });
+    window.addEventListener('orientationchange', onScreenRotate);
+    if (window.screen && screen.orientation && screen.orientation.addEventListener) {
+      screen.orientation.addEventListener('change', onScreenRotate);
+    }
+    if (window.visualViewport && window.visualViewport.addEventListener) {
+      window.visualViewport.addEventListener('resize', resize);
+    }
 
     $('loading').style.display = 'none';
     requestAnimationFrame(tick);
