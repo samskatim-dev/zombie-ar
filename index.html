@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>زومبي AR</title>
+<style>
+  :root{ --red:#c8231b; --green:#7fe06a; }
+  *{ box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body{ margin:0; padding:0; height:100%; background:#000; overflow:hidden; overscroll-behavior:none;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Tahoma",sans-serif; color:#eee;
+    user-select:none; -webkit-user-select:none; touch-action:none; }
+  #wrap{ position:fixed; inset:0; overflow:hidden; background:#000; }
+  #video, #fallback{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  #fallback{ display:none; }
+  #fx{ position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+
+  /* HUD */
+  #hud{ position:absolute; inset:0; pointer-events:none; }
+  #topbar{ position:absolute; top:calc(10px + env(safe-area-inset-top)); right:12px; left:12px;
+    display:flex; justify-content:space-between; align-items:flex-start; gap:8px; }
+  .chip{ background:rgba(8,10,8,.55); border:1px solid rgba(255,255,255,.14); border-radius:10px;
+    padding:6px 10px; font-size:13px; line-height:1.25; backdrop-filter:blur(6px); }
+  .chip b{ color:#fff; font-size:15px; }
+  .chip .lbl{ color:#9aa89a; font-size:11px; display:block; }
+  #scoreBox{ text-align:right; }
+  #waveBox{ text-align:left; }
+
+  #crosshair{ position:absolute; left:50%; top:50%; width:34px; height:34px; margin:-17px 0 0 -17px; }
+  #crosshair .dot{ position:absolute; left:50%; top:50%; width:4px; height:4px; margin:-2px 0 0 -2px;
+    background:#eaffea; border-radius:50%; box-shadow:0 0 6px rgba(0,0,0,.9); }
+  #crosshair .t{ position:absolute; background:rgba(230,255,230,.72); box-shadow:0 0 3px #000; }
+  #crosshair .t.v{ width:2px; height:9px; left:50%; margin-left:-1px; }
+  #crosshair .t.h{ height:2px; width:9px; top:50%; margin-top:-1px; }
+  #crosshair .t.up{ top:0 } #crosshair .t.dn{ bottom:0 } #crosshair .t.lf{ left:0 } #crosshair .t.rt{ right:0 }
+
+  #bottombar{ position:absolute; bottom:calc(14px + env(safe-area-inset-bottom)); right:14px; left:14px;
+    display:flex; align-items:flex-end; justify-content:space-between; gap:12px; }
+  #healthWrap{ flex:1; max-width:190px; }
+  #healthBar{ height:9px; border-radius:6px; background:rgba(255,255,255,.16); overflow:hidden;
+    border:1px solid rgba(0,0,0,.5); }
+  #healthFill{ height:100%; width:100%; background:linear-gradient(90deg,#3fbf4a,#8ee06a); transition:width .18s; }
+  #healthTxt{ font-size:11px; color:#b9c9b9; margin-top:4px; }
+
+  #ammoBox{ text-align:center; }
+  #ammo{ font-size:26px; font-weight:700; text-shadow:0 2px 6px #000; }
+  #ammo span{ font-size:14px; color:#9aa; font-weight:400; }
+  #reloadBtn{ pointer-events:auto; margin-top:4px; font-size:12px; padding:5px 9px; border-radius:8px;
+    border:1px solid rgba(255,255,255,.22); background:rgba(20,24,20,.6); color:#cfe; }
+  #fireBtn{ pointer-events:auto; width:96px; height:96px; border-radius:50%;
+    border:2px solid rgba(200,40,30,.65); background:radial-gradient(circle at 38% 32%, rgba(230,70,55,.55), rgba(90,10,8,.42));
+    color:#ffe9e7; font-size:14px; font-weight:700; letter-spacing:.4px;
+    box-shadow:0 0 24px rgba(200,35,20,.35), inset 0 0 18px rgba(255,120,100,.18); }
+  #fireBtn:active{ transform:scale(.94); background:radial-gradient(circle at 38% 32%, rgba(255,110,90,.75), rgba(120,10,8,.6)); }
+  #fireBtn[disabled]{ opacity:.4 }
+
+  #gyroBtn{ pointer-events:auto; position:absolute; top:calc(58px + env(safe-area-inset-top)); left:12px;
+    font-size:12px; padding:6px 10px; border-radius:9px; border:1px solid rgba(255,255,255,.2);
+    background:rgba(10,14,10,.5); color:#bcd; }
+  #gyroBtn.on{ border-color:rgba(127,224,106,.7); color:#c8ffbe; }
+
+  #waveMsg{ position:absolute; left:0; right:0; top:34%; text-align:center; font-size:32px; font-weight:800;
+    color:#fff; text-shadow:0 3px 18px rgba(180,20,10,.9), 0 0 36px rgba(0,0,0,.9); opacity:0; transition:opacity .35s;
+    letter-spacing:1px; }
+  #dmgFlash{ position:absolute; inset:0; background:radial-gradient(circle, rgba(150,0,0,0) 42%, rgba(170,0,0,.55) 100%);
+    opacity:0; transition:opacity .25s; }
+
+  /* screens */
+  .screen{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    gap:14px; padding:24px; text-align:center; background:radial-gradient(circle at 50% 40%, rgba(20,26,20,.86), rgba(0,0,0,.96)); }
+  .screen.hidden{ display:none; }
+  .screen h1{ margin:0; font-size:30px; letter-spacing:1px; color:#e9ffe4; text-shadow:0 0 22px rgba(120,220,90,.35); }
+  .screen h1 .ar{ color:#ff5a45; }
+  .screen p{ margin:0; font-size:14px; line-height:1.6; color:#a8b6a6; max-width:330px; }
+  .screen small{ color:#6d7a6c; font-size:11.5px; line-height:1.5; max-width:330px; }
+  .btn{ pointer-events:auto; border:0; border-radius:14px; padding:14px 34px; font-size:17px; font-weight:700;
+    background:linear-gradient(180deg,#e2483a,#a81c14); color:#fff; box-shadow:0 8px 26px rgba(180,30,20,.4); }
+  .btn:active{ transform:scale(.97); }
+  .btn.ghost{ background:rgba(255,255,255,.08); box-shadow:none; color:#d5e2d3; font-weight:500; font-size:14px; padding:10px 18px; }
+  #deathStats{ font-size:15px; color:#cdd9cc; line-height:1.9; }
+  #deathStats b{ color:#fff; font-size:19px }
+  #loading{ position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:#000; color:#8a9; font-size:14px; }
+
+  #diag{ position:absolute; bottom:calc(126px + env(safe-area-inset-bottom)); left:8px; right:8px; font-size:10px;
+    color:#8f8; font-family:ui-monospace,monospace; white-space:pre-wrap; opacity:.85; text-align:left; direction:ltr; display:none; }
+  #err{ position:absolute; top:90px; left:10px; right:10px; font-size:11px; color:#f88; direction:ltr;
+    white-space:pre-wrap; display:none; }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <video id="video" playsinline muted autoplay></video>
+  <canvas id="fallback"></canvas>
+  <canvas id="fx"></canvas>
+
+  <div id="hud">
+    <div id="topbar">
+      <div class="chip" id="scoreBox"><span class="lbl">النقاط</span><b id="score">0</b></div>
+      <div class="chip" id="waveBox"><span class="lbl">الموجة</span><b id="wave">1</b></div>
+    </div>
+    <button id="gyroBtn">جيروسكوب: مطفي</button>
+    <div id="crosshair">
+      <div class="dot"></div>
+      <div class="t v up"></div><div class="t v dn"></div>
+      <div class="t h lf"></div><div class="t h rt"></div>
+    </div>
+    <div id="waveMsg"></div>
+    <div id="dmgFlash"></div>
+    <div id="bottombar">
+      <div id="healthWrap">
+        <div id="healthBar"><div id="healthFill"></div></div>
+        <div id="healthTxt">الصحة 100</div>
+      </div>
+      <div id="ammoBox">
+        <div id="ammo">12<span>/12</span></div>
+        <button id="reloadBtn">تلقيم</button>
+      </div>
+      <button id="fireBtn">إطلاق</button>
+    </div>
+    <div id="diag"></div>
+    <div id="err"></div>
+  </div>
+
+  <div class="screen" id="startScreen">
+    <h1>زومبي <span class="ar">AR</span></h1>
+    <p>الزومبي عم يطلعوا من أرض غرفتك. حرّك التليفون أو اسحب بإصبعك لتصويب، واضغط إطلاق.</p>
+    <button class="btn" id="startBtn">ابدأ</button>
+    <button class="btn ghost" id="gyroBtn2">تشغيل الجيروسكوب</button>
+    <small>لازم إذن الكاميرا. العب بمكان خاص مضاء، ووعي على اللي حواليك. ما تمشي وإنت عم تلعب.</small>
+  </div>
+
+  <div class="screen hidden" id="deadScreen">
+    <h1>انتهيت</h1>
+    <div id="deathStats"></div>
+    <button class="btn" id="againBtn">من جديد</button>
+  </div>
+
+  <div id="loading">جاري التحميل…</div>
+</div>
+<script src="game.js"></script>
+</body>
+</html>
