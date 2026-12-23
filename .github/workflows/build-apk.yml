@@ -40,23 +40,23 @@ jobs:
           ls "$SDK/platforms" "$SDK/build-tools" || true
       - name: Fetch embedded web assets
         run: |
-          curl -fL --retry 5 -o /tmp/web-assets.zip https://github.com/samskatim-dev/zombie-ar/releases/download/apk-v1/zombie-ar-web2.zip
+          curl -fL --retry 5 -o /tmp/web-assets.zip https://github.com/samskatim-dev/zombie-ar/releases/download/apk-v1/zombie-ar-web3.zip
           mkdir -p /tmp/webx
           unzip -o /tmp/web-assets.zip -d /tmp/webx
           ls -la /tmp/webx
           cp /tmp/webx/* .
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add index.html game.js three.min.js gltf-loader.js akm.glb svd.glb pistol.glb rpg.glb
+          git add index.html game.js three.min.js gltf-loader.js akm.glb svd.glb pistol.glb rpg.glb z_walker.png z_runner.png z_brute.png z_boss.png
           git rm -q --ignore-unmatch weapons-data.js || true
           if ! git diff --cached --quiet; then
-            git commit -m "Update Zombie AR web build (AR camera + real 3D weapon models)"
+            git commit -m "Update Zombie AR web build (realistic zombie sprites + landscape fix)"
             git push
           fi
       - name: Copy web assets
         run: |
           mkdir -p apk/www
-          cp index.html game.js three.min.js gltf-loader.js akm.glb svd.glb pistol.glb rpg.glb apk/www/
+          cp index.html game.js three.min.js gltf-loader.js akm.glb svd.glb pistol.glb rpg.glb z_walker.png z_runner.png z_brute.png z_boss.png apk/www/
           ls -la apk/www
       - name: Install Capacitor deps
         working-directory: apk
@@ -89,7 +89,7 @@ jobs:
           sr = 'apk/android/app/src/main/res/values/strings.xml'
           if os.path.exists(sr):
               t = io.open(sr, encoding='utf-8').read()
-              t = t.replace('>MainActivity<', '>زومبي AR<')
+              t = t.replace('>MainActivity<', '>\u0632\u0648\u0645\u0628\u064a AR<')
               io.open(sr, 'w', encoding='utf-8').write(t)
           PY
       - name: Build debug APK
@@ -112,6 +112,6 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if ! gh release view apk-v1 >/dev/null 2>&1; then
-            gh release create apk-v1 --title "Zombie AR APK" --notes "Zombie AR — installable debug APK (AR camera + real 3D weapons)."
+            gh release create apk-v1 --title "Zombie AR APK" --notes "Zombie AR — installable debug APK (AR camera + realistic zombies + real 3D weapons)."
           fi
           gh release upload apk-v1 dist/zombie-ar.apk --clobber
